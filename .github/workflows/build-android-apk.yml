@@ -12,16 +12,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Extract project ZIP properly
         run: |
           unzip -o clash-squad-android-project.zip -d temp_extract
-          cp -rn temp_extract/. .
+          if [ -d "temp_extract/clash-squad-android-project" ]; then
+            cp -rf temp_extract/clash-squad-android-project/. .
+          else
+            cp -rf temp_extract/. .
+          fi
           rm -rf temp_extract
 
-      - name: Download Three.js r128
+      - name: Download Three.js r128 to all asset locations
         run: |
-          mkdir -p app/src/main/assets/www/lib
-          curl -L https://cloudflare.com -o app/src/main/assets/www/lib/three.min.js
+          curl -fL https://unpkg.com -o three.min.js
+          ASSET_DIR=$(dirname $(find app/src/main/assets -name "index.html" | head -n 1))
+          echo "Found index.html in: $ASSET_DIR"
+          mkdir -p "$ASSET_DIR/lib" "$ASSET_DIR/js"
+          cp three.min.js "$ASSET_DIR/three.min.js"
+          cp three.min.js "$ASSET_DIR/lib/three.min.js"
+          cp three.min.js "$ASSET_DIR/js/three.min.js"
+          rm three.min.js
+          ls -la "$ASSET_DIR"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
